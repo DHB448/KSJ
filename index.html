@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TVBox 订阅地址</title>
+<meta name="description" content="精选影视仓 / TVBox 配置源聚合订阅页，每 12 小时自动巡检，支持推到电视。">
+<meta name="theme-color" content="#090A0C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23C9F75C'/%3E%3Ctext x='50' y='70' font-size='54' text-anchor='middle' font-family='sans-serif' font-weight='700' fill='%230A0B0D'%3ETV%3C/text%3E%3C/svg%3E">
+<style>
+/* OD-LAYOUT-PRIMITIVES v1 — structure only: display, flex/grid, overflow, wrapping, ratio, geometry.
+   Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+   Native hidden and closed-dialog states take precedence over component display rules. */
+@layer od-layout {
+  [hidden]:not([hidden="until-found" i]) { display: none !important; }
+  dialog:not([open]) { display: none !important; }
+
+  :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+
+  /* containers */
+  .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+  .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+  .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+  .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+  .od-fill    { flex: 1 1 0; min-width: 0; }
+  .od-fixed   { flex: none; }
+  .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+
+  /* stacked information: each piece is its own line — never sibling inline spans */
+  .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+  :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+  .od-tile { display: grid; grid-template-rows: auto 1fr; }
+  :where(.od-tile) > :where(*) { display: block; }
+
+  /* media keeps its intrinsic ratio by default; never a distorted or cropped
+     cover by accident. height:auto lets the ratio win over an <img height="…">
+     attribute. Cropping to a uniform box is an explicit opt-in: set --od-ratio
+     AND add .od-media-cover together (per the core rule, only where a crop is
+     deliberate — tile thumbs, decorative fills — never on full-frame content). */
+  .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+  .od-media-cover { object-fit: cover; }
+
+  /* functional inline SVG icons opt into bounded geometry; content SVGs keep their own */
+  .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+
+  /* data text only — authored copy is rewritten to its budget instead */
+  .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .od-clamp-2 { -webkit-line-clamp: 2; }
+  .od-clamp-3 { -webkit-line-clamp: 3; }
+  .od-lines-2 { min-height: calc(2 * 1.4em); }   /* block-level reservation for a shared baseline */
+  .od-nowrap  { white-space: nowrap; }           /* 数字+单位 · 价格+起 · 日期+星期 */
+  .od-keep    { word-break: keep-all; overflow-wrap: anywhere; } /* CJK labels break at spaces / <wbr> first */
+
+  /* screen skeleton (optional): bars take their own space, the middle scrolls — no padding guessed for chrome */
+  .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+
+  /* horizontal rail: the next item peeks at the edge; trailing room survives overflow */
+  .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+             padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+  .od-rail::-webkit-scrollbar { display: none; }
+  :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+  :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+
+  .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+  .od-touch  { min-width: 44px; min-height: 44px; }
+}
+:root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+/* /OD-LAYOUT-PRIMITIVES v1 */
+
+  :root{
+    color-scheme:dark;
+    --bg:#090A0C;
+    --panel:#111417;
+    --panel-2:#161A1E;
+    --panel-signal:#12170F;
+    --ink:#F4F6F1;
+    --ink-soft:#D8DCD5;
+    --body:#B4BBB3;
+    --mute:#8B938B;
+    --faint:#697069;
+    --line:rgba(244,246,241,.14);
+    --line-soft:rgba(244,246,241,.075);
+    --signal:#C9F75C;
+    --signal-soft:rgba(201,247,92,.09);
+    --signal-line:rgba(201,247,92,.34);
+    --live:#C9F75C;
+    --cache:#F3BC55;
+    --dead:#FF8072;
+    --field:#0B0D0F;
+    --display:"Avenir Next","DIN Alternate","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0;min-height:100vh;background:var(--bg);color:var(--ink);
+    font:16px/1.65 var(--sans);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 40px 88px}
+
+  /* 顶栏 */
+  .top{display:flex;align-items:center;gap:14px;padding:22px 0 20px;border-bottom:1px solid var(--line-soft)}
+  .avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid var(--line);filter:saturate(.9)}
+  .who{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .who-name{font:11.5px var(--mono);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+  .who-repo{font:10.5px var(--mono);letter-spacing:.06em;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stamp{margin-left:auto;display:flex;align-items:center;gap:8px;font:11.5px var(--mono);color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .stamp::before{content:"";width:6px;height:6px;flex:none;border-radius:1px;background:var(--signal)}
+
+  /* 主视觉 */
+  .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:56px;align-items:end;padding:72px 0 52px}
+  .hero-main{min-width:0}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0 0 26px;font:11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--signal)}
+  .pulse{width:7px;height:7px;flex:none;border-radius:50%;background:var(--signal);animation:pulse 2.6s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(201,247,92,.42)}70%,100%{box-shadow:0 0 0 9px rgba(201,247,92,0)}}
+  h1{
+    margin:0;font-family:var(--display);font-weight:700;
+    font-size:clamp(52px,8vw,104px);line-height:.92;letter-spacing:-.035em;
+    text-wrap:balance;
+  }
+  .h1-latin{font-weight:800;letter-spacing:-.055em}
+  h1 em{font-style:normal;color:var(--signal);letter-spacing:-.02em}
+  .hero-side{display:flex;flex-direction:column;gap:30px;padding-bottom:8px;min-width:0}
+  .lede{margin:0;max-width:34ch;font-size:16px;line-height:1.75;color:var(--body)}
+  .facts{display:grid;grid-template-columns:1.1fr 1.1fr .8fr;gap:16px;padding-top:16px;border-top:1px solid var(--line-soft)}
+  .facts>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .fact-v{font:12.5px var(--mono);font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fact-k{font-size:11px;letter-spacing:.08em;color:var(--mute)}
+
+  /* 地址面板 */
+  .addr{margin-top:8px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+  .addr-row{
+    display:grid;grid-template-columns:270px minmax(0,1fr) auto;
+    align-items:center;gap:28px;padding:26px 28px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .addr-row:last-child{border-bottom:0}
+  .addr-row.is-primary{background:var(--panel-signal)}
+  .addr-head{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:4px;align-items:center;min-width:0}
+  .idx{grid-row:1 / span 2;align-self:start;padding-top:4px;font:11px var(--mono);letter-spacing:.12em;color:var(--signal)}
+  .addr-row:not(.is-primary) .idx{color:var(--faint)}
+  .addr-name{
+    grid-column:2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin:0;font-family:var(--display);font-size:23px;font-weight:650;line-height:1.2;letter-spacing:-.01em;
+    min-width:0;
+  }
+  .addr-note{grid-column:2;margin:0;font-size:12.5px;line-height:1.5;color:var(--mute)}
+  .badge{
+    display:inline-flex;align-items:center;padding:2px 7px;
+    border:1px solid var(--signal-line);border-radius:3px;background:var(--signal-soft);
+    color:var(--signal);font:10px var(--mono);letter-spacing:.08em;white-space:nowrap;
+  }
+  .addr-url{
+    margin:0;min-width:0;font:12px/1.65 var(--mono);color:var(--ink-soft);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .addr-url .dim{color:var(--mute)}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;flex:none}
+  .addr .btns button{min-height:44px;padding:0 18px}
+
+  /* 按钮 */
+  button{
+    appearance:none;font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.01em;
+    border:1px solid var(--line);background:transparent;color:var(--ink);
+    border-radius:6px;padding:0 16px;min-height:42px;cursor:pointer;
+    transition:background .15s ease,border-color .15s ease,color .15s ease,transform .1s ease;
+  }
+  button:hover{background:rgba(244,246,241,.055);border-color:rgba(244,246,241,.26)}
+  button:active{transform:translateY(1px)}
+  button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  button.primary{background:var(--signal);border-color:var(--signal);color:#0A0B0D}
+  button.primary:hover{background:#D9FF86;border-color:#D9FF86;color:#0A0B0D}
+  button[data-done="1"]{
+    background:var(--signal)!important;border-color:var(--signal)!important;
+    color:#0A0B0D!important;transform:none;
+  }
+  button.link{
+    display:block;border:0;background:none;padding:0;margin:14px 0 0;
+    font:600 12.5px/1.5 var(--sans);color:var(--signal);cursor:pointer;
+    border-bottom:1px solid currentColor;border-radius:0;min-height:0;width:fit-content;
+  }
+  button.link:hover{background:none;opacity:.75}
+  button[hidden]{display:none}
+
+  /* 配置源 */
+  .sources{margin-top:64px}
+  .sources-head{display:flex;align-items:flex-end;flex-wrap:wrap;gap:14px 24px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+  .sources-title{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .kicker{margin:0;font:10.5px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+  .sources-head h2{margin:0;font-family:var(--display);font-size:24px;font-weight:650;line-height:1.2;letter-spacing:-.01em}
+  .legend{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-left:auto;font:11px var(--mono);color:var(--mute)}
+  .legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .legend i{display:block;width:6px;height:6px;border-radius:1px;flex:none}
+  .lg-ok{background:var(--live)}
+  .lg-cache{background:var(--cache)}
+  .lg-dead{background:var(--dead)}
+  .count{
+    padding:5px 10px;border:1px solid var(--line);border-radius:4px;
+    font:11.5px var(--mono);letter-spacing:.04em;color:var(--ink);white-space:nowrap;
+  }
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;margin-top:4px}
+  .row{
+    display:grid;grid-template-columns:8px 104px minmax(0,1fr) 38px auto;
+    grid-template-areas:"dot n u st btn";
+    align-items:center;gap:12px;min-height:52px;padding:10px 8px 10px 0;
+    border-bottom:1px solid var(--line-soft);
+    transition:background .15s ease;
+  }
+  @media (hover:hover){.row:hover{background:rgba(244,246,241,.025)}}
+  .dot{grid-area:dot;width:7px;height:7px;border-radius:1px;background:var(--dead)}
+  .row[data-s="ok"] .dot{background:var(--live)}
+  .row[data-s="cache"] .dot{background:var(--cache)}
+  .n{
+    grid-area:n;font-size:14px;font-weight:600;line-height:1.4;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .row[data-s="dead"] .n{color:var(--mute);font-weight:500}
+  .u{
+    grid-area:u;min-width:0;font:11.5px/1.4 var(--mono);color:var(--mute);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .row[data-s="cache"] .u{color:var(--cache)}
+  .row[data-s="dead"] .u{color:var(--faint)}
+  .st{grid-area:st;font:10.5px var(--mono);letter-spacing:.04em;color:var(--mute);text-align:right;white-space:nowrap}
+  .row[data-s="ok"] .st{color:var(--live)}
+  .row[data-s="cache"] .st{color:var(--cache)}
+  .row[data-s="dead"] .st{color:var(--dead)}
+  .row button{grid-area:btn;justify-self:end;min-height:34px;padding:0 12px;font-size:11.5px;font-weight:500;border-radius:5px;color:var(--ink-soft)}
+  .empty{
+    grid-column:1 / -1;margin:28px 0 0;padding:24px;border:1px dashed var(--line);border-radius:8px;
+    color:var(--mute);font-size:14px;line-height:1.7;
+  }
+
+  .legal{
+    max-width:74ch;margin:18px auto 0;padding:0 20px;
+    font-size:12.5px;line-height:1.75;color:var(--ink-3,#8b949e);text-align:center;
+  }
+  .legal a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+  footer{
+    display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:56px;padding-top:20px;
+    border-top:1px solid var(--line);
+    font:11.5px var(--mono);letter-spacing:.02em;color:var(--mute);
+  }
+  .err{color:var(--dead)}
+
+  /* ---------- 推送弹窗 ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:rgba(3,4,5,.78);
+  }
+  .modal-box{
+    width:min(440px,100%);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.9);
+    min-width:0;
+  }
+  .modal-head{padding:24px 24px 0;min-width:0}
+  .modal-head .modal-kicker{margin:0 0 8px;font:10px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--signal)}
+  .modal-head h3{font-family:var(--display);font-size:20px;font-weight:650;line-height:1.25;margin:0 0 5px;letter-spacing:-.01em}
+  .modal-head p#modal-sub{margin:0;font-size:12.5px;color:var(--mute)}
+  .modal-body{padding:20px 24px 24px;min-width:0}
+
+  .state{display:flex;align-items:center;gap:9px;min-height:24px;min-width:0;font-size:13.5px;color:var(--ink-soft)}
+  .state>span{min-width:0}
+  .state .sel{
+    margin-left:auto;font:12px var(--mono);color:var(--mute);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .spin{
+    width:14px;height:14px;border-radius:50%;flex:none;
+    border:2px solid rgba(244,246,241,.18);border-top-color:var(--signal);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .dot2{width:7px;height:7px;border-radius:1px;background:var(--mute);flex:none}
+  .dot2.ok{background:var(--live)}
+  .dot2.warn{background:var(--cache)}
+  .sub{font-size:12.5px;color:var(--mute);margin:8px 0 0;line-height:1.6}
+  .lead{margin:0 0 14px;font-size:13.5px;color:var(--ink-soft)}
+
+  .tip{
+    margin:14px 24px 0;padding:10px 14px;border-radius:6px;
+    background:var(--field);border:1px solid var(--line-soft);
+    font-size:12px;line-height:1.6;color:var(--mute);
+  }
+
+  .result{padding:32px 24px 24px;text-align:center}
+  .resart{
+    width:56px;height:56px;margin:0 auto 18px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--signal-soft);border:1px solid var(--signal-line);color:var(--signal);
+  }
+  .resart.bad{background:rgba(255,128,114,.09);border-color:rgba(255,128,114,.32);color:var(--dead)}
+  .od-icon-lg{--od-icon-size:28px}
+  .res-title{margin:0 0 7px;font-size:16px;font-weight:650;color:var(--ink)}
+  .res-desc{margin:0;font-size:12.5px;line-height:1.65;color:var(--mute)}
+  .res-btn{width:100%;margin-top:22px;padding:0 18px;min-height:46px}
+
+  .pickdev{padding:20px 24px 24px}
+  .pickrow{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .pickitem{display:flex;align-items:stretch}
+  .pick-go{
+    flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 15px;min-height:48px;border-radius:6px 0 0 6px;border-right:0;text-align:left;
+  }
+  .pick-go .ip{font:13px var(--mono);color:var(--ink)}
+  .pick-go .go{font-size:11.5px;font-weight:600;color:var(--signal);white-space:nowrap}
+  .pick-go:hover{border-color:var(--signal-line);background:var(--signal-soft)}
+  .pick-del{
+    width:48px;flex:none;border-radius:0 6px 6px 0;padding:0;
+    font-size:16px;line-height:1;color:var(--mute);
+  }
+  .pick-del:hover{background:rgba(255,128,114,.1);border-color:rgba(255,128,114,.36);color:var(--dead)}
+  .flow[hidden]{display:none}
+
+  .tabs{display:flex;gap:4px;padding:0 24px;margin-top:18px;border-bottom:1px solid var(--line-soft)}
+  .tabs button{
+    border:0;border-radius:0;background:none;padding:12px 12px 11px;min-height:44px;
+    font-size:12.5px;font-weight:600;color:var(--mute);cursor:pointer;
+    border-bottom:2px solid transparent;margin-bottom:-1px;
+  }
+  .tabs button:hover{background:none;color:var(--ink-soft)}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--signal)}
+  .tabs button.off{color:var(--faint);opacity:.7;text-decoration:line-through}
+  .panel[hidden]{display:none}
+  .view[hidden]{display:none}
+
+  .qrview{padding:10px 0 4px;text-align:center}
+  .qrart{
+    width:56px;height:56px;margin:0 auto 16px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--panel-2);border:1px solid var(--line);color:var(--ink-soft);
+  }
+  .qrart.ok{background:var(--signal-soft);border-color:var(--signal-line);color:var(--signal)}
+  .qrart.warn{background:rgba(255,128,114,.09);border-color:rgba(255,128,114,.32);color:var(--dead)}
+  .qr-title{margin:0 0 7px;font-size:14.5px;font-weight:650;color:var(--ink)}
+  .qr-desc{margin:0;font-size:12.5px;line-height:1.65;color:var(--mute)}
+  .qr-btn{width:100%;margin-top:20px;padding:0 18px;min-height:46px}
+  .http-link{
+    display:inline-block;margin-top:14px;padding-bottom:1px;font-size:12.5px;font-weight:600;
+    color:var(--signal);text-decoration:none;border-bottom:1px solid currentColor;
+  }
+  .http-link:hover{opacity:.75}
+  .qr-addr{
+    display:inline-block;margin:0 0 14px;padding:9px 12px;border-radius:6px;
+    background:var(--field);border:1px solid var(--line-soft);
+    font:13px var(--mono);color:var(--ink);
+  }
+
+  .cam{position:relative;width:210px;margin:0 auto 16px;border-radius:8px;overflow:hidden;background:#000;border:1px solid var(--line)}
+  .cam video{display:block;width:100%}
+  .cam video[hidden]{display:none}
+  .cam-frame{position:absolute;inset:14px;pointer-events:none}
+  .cam-frame i{position:absolute;width:18px;height:18px;border:2px solid rgba(255,255,255,.82)}
+  .cam-frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:4px 0 0 0}
+  .cam-frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 4px 0 0}
+  .cam-frame i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 4px}
+  .cam-frame i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 4px 0}
+  .qr-stop{margin:16px auto 0}
+
+  .brands{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .brands button{
+    display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+    padding:11px 14px;min-height:56px;text-align:left;border-radius:6px;
+    font-size:13.5px;font-weight:600;
+  }
+  .brands button span{font:11px var(--mono);font-weight:400;color:var(--mute)}
+  .brands button:hover span{color:var(--ink-soft)}
+  .brands button.all{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:space-between}
+  .brands button.primary{border-color:var(--signal-line);background:var(--signal-soft);color:var(--signal)}
+  .brands button.primary span{color:rgba(201,247,92,.68)}
+
+  .custom{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+  .custom-field{flex:1 1 150px;min-width:140px}
+  .custom button{min-height:42px;flex:none}
+
+  .manual{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:10px;align-items:end;margin-top:14px}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .field-label{font:10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+  input{
+    width:100%;min-height:42px;padding:10px 12px;
+    font:13px var(--mono);color:var(--ink);background:var(--field);
+    border:1px solid var(--line);border-radius:6px;
+  }
+  input::placeholder{color:var(--faint)}
+  input:focus{outline:2px solid var(--signal);outline-offset:1px;border-color:transparent}
+
+  .modal-foot{display:flex;gap:8px;padding:0 24px 24px}
+  .modal-foot button{flex:1;min-height:46px}
+  .push-go{background:var(--signal);border-color:var(--signal);color:#0A0B0D}
+  .push-go:hover{background:#D9FF86;border-color:#D9FF86;color:#0A0B0D}
+  .push-go:disabled{opacity:.42;cursor:not-allowed}
+
+  @media (max-width:1024px){
+    .wrap{padding:0 28px 72px}
+    .hero{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px}
+    .addr-row{grid-template-columns:230px minmax(0,1fr) auto;gap:22px;padding:24px}
+    .addr-name{font-size:21px}
+  }
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;gap:30px;padding:48px 0 40px;align-items:start}
+    .hero-side{gap:24px;padding-bottom:0}
+    .lede{max-width:44ch}
+    .addr-row{grid-template-columns:1fr;grid-template-areas:"head" "url" "btns";gap:16px;padding:24px}
+    .addr-head{grid-area:head}
+    .addr-url{grid-area:url}
+    .addr .btns{grid-area:btns;flex-wrap:wrap}
+    .addr .btns button{flex:1 1 150px}
+    .sources{margin-top:52px}
+  }
+  @media (max-width:860px){
+    .grid{grid-template-columns:1fr;gap:0}
+    .legend{margin-left:0;order:3;width:100%}
+  }
+  @media (max-width:680px){
+    .wrap{padding:0 18px 56px}
+    .top{padding:18px 0 16px}
+    .who-repo{display:none}
+    .stamp{font-size:10.5px}
+    h1{font-size:clamp(46px,13vw,68px)}
+    .eyebrow{margin-bottom:20px;font-size:10px;letter-spacing:.14em}
+    .facts{grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .fact-v{font-size:11.5px}
+    .fact-k{font-size:10px}
+    .addr-name{font-size:20px}
+    .addr-note{font-size:12px}
+    .addr-row{padding:20px 16px}
+    .sources-head{gap:12px}
+    .sources-head h2{font-size:21px}
+    .count{margin-left:auto}
+    .row{
+      grid-template-columns:8px minmax(0,1fr) auto auto;
+      grid-template-areas:"dot n st btn" ". u u u";
+      gap:4px 10px;padding:12px 4px 12px 0;min-height:60px;
+    }
+    .row button{min-height:44px;padding:0 14px}
+    .st{font-size:10px}
+    .modal{padding:10px}
+    .modal-box{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);border-radius:8px}
+    .modal-head{padding:20px 18px 0}
+    .tip{margin:12px 18px 0}
+    .modal-body{padding:18px 18px 20px}
+    .tabs{padding:0 18px}
+    .modal-foot{padding:0 18px 20px}
+    .result,.pickdev{padding-left:18px;padding-right:18px}
+    .manual{grid-template-columns:minmax(0,1fr) 88px}
+  }
+  @media (max-width:400px){
+    .brands{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="top">
+    <div class="who">
+      <span class="who-name">DHB448</span>
+      <span class="who-repo">KSJ</span>
+    </div>
+    <div class="stamp" id="stamp">—</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-main">
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>每 12 小时自动巡检</p>
+        <h1><span class="h1-latin">TVBox</span><br><em>订阅地址</em></h1>
+      </div>
+      <div class="hero-side">
+        <p class="lede">好几个公开配置源都合在这里，哪个不能用了就换掉。你只管把地址填进去。</p>
+        <div class="facts">
+          <div><span class="fact-v">12 小时</span><span class="fact-k">巡检频率</span></div>
+          <div><span class="fact-v">多仓 / 单仓</span><span class="fact-k">两种订阅</span></div>
+          <div><span class="fact-v">自动</span><span class="fact-k">失效下线</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="addr" aria-label="订阅地址">
+      <div class="addr-row is-primary">
+        <div class="addr-head">
+          <span class="idx" aria-hidden="true">01</span>
+          <h2 class="addr-name">多仓订阅 <span class="badge">推荐</span></h2>
+          <p class="addr-note">App 内可以在各源之间切换</p>
+        </div>
+        <p class="addr-url" id="url-multi"></p>
+        <div class="btns">
+          <button class="primary" data-push="multi" data-name="多仓订阅">推到电视</button>
+          <button id="copy-multi">复制地址</button>
+        </div>
+      </div>
+      <div class="addr-row">
+        <div class="addr-head">
+          <span class="idx" aria-hidden="true">02</span>
+          <h2 class="addr-name">单仓聚合</h2>
+          <p class="addr-note">所有站点合并成一份，开箱即用</p>
+        </div>
+        <p class="addr-url" id="url-single"></p>
+        <div class="btns">
+          <button data-push="single" data-name="单仓聚合">推到电视</button>
+          <button id="copy-single">复制地址</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sources">
+      <div class="sources-head">
+        <div class="sources-title">
+          <p class="kicker">Live Sources</p>
+          <h2>配置源</h2>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="lg-ok"></i>在线</span>
+          <span><i class="lg-cache"></i>缓存</span>
+          <span><i class="lg-dead"></i>离线</span>
+        </div>
+        <span class="count" id="summary">加载中</span>
+      </div>
+      <div class="grid" id="list"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>填到「设置 → 配置地址」里</span>
+    <span>内容来自公开分享，这里只是汇总</span>
+  </footer>
+  <p class="legal">
+    本站不存储、不转码、不代理任何影视内容，仅汇总互联网上公开分享的接口地址。
+    如权利人认为相关条目侵犯其合法权益，请在
+    <a href="https://github.com/DHB448/KSJ/issues" target="_blank" rel="noopener">仓库 Issue</a>
+    提交说明，我们会在 24 小时内移除对应条目。
+  </p>
+
+</div>
+
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <p class="modal-kicker">Push to TV</p>
+      <h3 id="modal-title">推送到电视</h3>
+      <p id="modal-sub">正在查找同一网络里的电视</p>
+    </div>
+
+    <p class="tip" id="tip">先打开电视上的 TVBox →「设置 → 配置」页面，推送才能生效</p>
+    <div class="result" id="result" hidden>
+      <div class="resart" id="resart">
+        <svg class="od-icon od-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 6 9 17l-5-5"/>
+        </svg>
+      </div>
+      <p class="res-title" id="res-title">推送成功</p>
+      <p class="res-desc" id="res-desc"></p>
+      <button class="push-go res-btn" id="res-close">完成</button>
+    </div>
+
+    <div class="pickdev" id="pickdev" hidden>
+      <p class="lead">选择要推送的电视</p>
+      <div class="pickrow" id="pickrow"></div>
+      <button class="link" id="pick-new">用其他电视</button>
+    </div>
+
+    <div class="flow" id="flow" hidden>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="scan" id="tab-scan" class="on">扫描</button>
+      <button role="tab" data-tab="qr" id="tab-qr">扫码</button>
+      <button role="tab" data-tab="manual">手填 IP</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- 扫描 -->
+      <div class="panel" data-panel="scan">
+
+        <!-- 视图一：选网段 -->
+        <div class="view" id="view-pick">
+          <p class="lead">你家路由器是哪个牌子？</p>
+          <div class="brands" id="brands"></div>
+          <div class="custom">
+            <div class="field custom-field">
+              <label class="field-label" for="custom-net">都不是？填网段</label>
+              <input id="custom-net" placeholder="192.168.100." autocomplete="off" spellcheck="false">
+            </div>
+            <button id="custom-go">扫这个</button>
+          </div>
+        </div>
+
+        <!-- 视图二：扫描状态 -->
+        <div class="view" id="view-scan" hidden>
+          <div class="state" id="state">
+            <span class="dot2"></span>
+            <span id="state-text"></span>
+            <span class="sel" id="state-sel"></span>
+          </div>
+          <p class="sub" id="state-sub"></p>
+          <div class="picks" id="picks"></div>
+          <button class="link" id="rescan">换一个网段</button>
+        </div>
+
+      </div>
+
+      <!-- 扫码 -->
+      <div class="panel" data-panel="qr" hidden>
+
+        <!-- 起始视图 -->
+        <div class="view qrview" id="qr-start">
+          <div class="qrart">
+            <svg class="od-icon od-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/>
+              <path d="M3 12h18"/>
+            </svg>
+          </div>
+          <p class="qr-title">扫电视上的二维码</p>
+          <p class="qr-desc">电视打开「设置 → 配置接口」，<br>屏幕会显示一个二维码。</p>
+          <button class="push-go qr-btn" id="qr-begin">开始扫描</button>
+        </div>
+
+        <!-- 取景中 -->
+        <div class="qrview" id="scanwrap" hidden>
+          <div class="cam">
+            <video id="scan-video" playsinline muted></video>
+            <div class="cam-frame"><i></i><i></i><i></i><i></i></div>
+          </div>
+          <p class="qr-desc">对准二维码，识别到会自动继续</p>
+          <button class="link qr-stop" id="qr-stop">停止扫描</button>
+        </div>
+
+        <!-- 已识别 -->
+        <div class="view qrview" id="qr-found" hidden>
+          <div class="qrart ok">
+            <svg class="od-icon od-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+          </div>
+          <p class="qr-title">已识别到电视</p>
+          <p class="qr-addr" id="qr-addr"></p>
+          <button class="link" id="qr-again">重新扫描</button>
+        </div>
+
+        <!-- 不可用 -->
+        <div class="view qrview" id="qr-blocked" hidden>
+          <div class="qrart warn">
+            <svg class="od-icon od-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 8v5M12 16.5v.01"/>
+              <circle cx="12" cy="12" r="9"/>
+            </svg>
+          </div>
+          <p class="qr-title" id="qr-blocked-title">这里打不开摄像头</p>
+          <p class="qr-desc" id="qr-blocked-sub">换个安全的链接打开就能扫码，<br>也可以切到「手填 IP」。</p>
+          <a class="http-link" id="https-link" href="#" hidden>换个链接打开</a>
+          <button class="link" id="qr-retry" hidden>重试</button>
+        </div>
+
+      </div>
+
+      <!-- 手填 -->
+      <div class="panel" data-panel="manual" hidden>
+        <p class="sub">在电视的「设置」里能看到本机 IP，端口一般是 9978</p>
+        <div class="manual">
+          <div class="field">
+            <label class="field-label" for="tv-ip">电视 IP</label>
+            <input id="tv-ip" inputmode="decimal" placeholder="192.168.1.23" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label class="field-label" for="tv-port">端口</label>
+            <input id="tv-port" class="port" inputmode="numeric" value="9978" autocomplete="off">
+          </div>
+        </div>
+        <p class="sub" id="manual-hint"></p>
+      </div>
+    </div>
+    </div><!-- /flow -->
+
+    <div class="modal-foot" id="foot">
+      <button id="modal-close">完成</button>
+      <button id="modal-go" class="push-go" disabled hidden>推送到电视</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  var fileUrl = function (f) { return base + 'output/' + encodeURIComponent(f); };
+  var multiUrl = fileUrl('多仓订阅.json');
+  var singleUrl = fileUrl('单仓聚合.json');
+
+  function esc(t) {
+    return String(t).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function showAddr(el, url) {
+    var i = url.lastIndexOf('/');
+    el.title = decodeURIComponent(url);
+    el.innerHTML = '<span class="dim">' + esc(url.slice(0, i + 1)) + '</span>' +
+                   esc(decodeURIComponent(url.slice(i + 1)));
+  }
+  showAddr(document.getElementById('url-multi'), multiUrl);
+  showAddr(document.getElementById('url-single'), singleUrl);
+
+  function copy(btn, text) {
+    var label = btn.textContent;
+    function done() {
+      btn.textContent = '已复制';
+      btn.dataset.done = '1';
+      setTimeout(function () { btn.textContent = label; delete btn.dataset.done; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+
+  document.getElementById('copy-multi').onclick = function () { copy(this, multiUrl); };
+  document.getElementById('copy-single').onclick = function () { copy(this, singleUrl); };
+
+  /* ---------- 推送到电视 ---------- */
+
+  var modal = document.getElementById('modal');
+  var modalSub = document.getElementById('modal-sub');
+  var stateWrap = document.getElementById('state');
+  var stateText = document.getElementById('state-text');
+  var stateSel = document.getElementById('state-sel');
+  var stateSub = document.getElementById('state-sub');
+  var picksEl = document.getElementById('picks');
+  var manualPanelEl = document.querySelector('[data-panel="manual"]');
+  var manualHint = document.getElementById('manual-hint');
+  var goBtn = document.getElementById('modal-go');
+  var video = document.getElementById('scan-video');
+  var ipEl = document.getElementById('tv-ip');
+  var portEl = document.getElementById('tv-port');
+
+  var tv = null;              // { ip, port }
+  var pending = null;         // { url, name }
+  var pendingKind = null;     // 'multi' | 'single'，跨页面恢复用
+  var hopped = location.protocol === 'http:';  // http 页里不再跳转，避免死循环
+  /* 推送名统一带前缀，避免和其他源混淆 */
+  var NAME_PREFIX = 'KSJ · ';
+  function displayName(name) { return NAME_PREFIX + name; }
+  var stream = null;
+  var camToken = 0;           // 每次开/停递增，废弃过期的授权结果
+  var scanToken = 0;          // 每次打开/取消自增，废弃过期结果
+
+  // 家用路由器出厂默认网段，按 2025 年国内线上销量份额排序（洛图科技数据）：
+  // 小米 30%、华为 25%、普联 20%、中兴 15%、腾达 5%。
+  // 浏览器拿不到本机内网 IP（WebRTC 已 mDNS 混淆），只能盲扫。
+  /* ---------- 设备记忆 ----------
+     扫码 / 扫描 / 手填拿到的设备都记下来，下次直接选。 */
+  var DEV_KEY = 'tvbox-devices';
+
+  function devices() {
+    try {
+      var v = JSON.parse(localStorage.getItem(DEV_KEY) || '[]');
+      return Array.isArray(v) ? v.filter(function (d) { return d && d.ip; }) : [];
+    } catch (e) { return []; }
+  }
+
+  function forgetDevice(ip, port) {
+    var list = devices().filter(function (d) { return d.ip !== ip || d.port !== port; });
+    try { localStorage.setItem(DEV_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function rememberDevice(ip, port) {
+    port = String(port || PORT);
+    var list = devices().filter(function (d) { return d.ip !== ip || d.port !== port; });
+    list.unshift({ ip: ip, port: port, at: Date.now() });
+    try { localStorage.setItem(DEV_KEY, JSON.stringify(list.slice(0, 6))); } catch (e) {}
+  }
+
+  var SUBNETS = [
+    { p: '192.168.31.', brand: '小米' },
+    { p: '192.168.3.',  brand: '华为' },
+    { p: '192.168.1.',  brand: '普联 / TP-LINK' },
+    { p: '192.168.5.',  brand: '中兴' },
+    { p: '192.168.0.',  brand: '腾达' }
+  ];
+  var PORT = '9978';
+
+  function setState(cls, html, sub) {
+    stateWrap.innerHTML = (cls === 'load'
+      ? '<span class="spin"></span>'
+      : '<span class="dot2 ' + (cls || '') + '"></span>') +
+      '<span id="state-text">' + html + '</span>' +
+      '<span class="sel" id="state-sel"></span>';
+    stateText = document.getElementById('state-text');
+    stateSel = document.getElementById('state-sel');
+    if (sub !== undefined) stateSub.textContent = sub || '';
+  }
+
+  function setSel(t) { if (stateSel) stateSel.textContent = t || ''; }
+
+  function selectTv(ip, port) {
+    tv = { ip: ip, port: String(port || PORT) };
+    ipEl.value = ip;
+    portEl.value = tv.port;
+    setState('ok', '已找到电视', '');
+    setSel(ip + ':' + tv.port);
+    stopCamera();
+    goBtn.disabled = false;
+  }
+
+  /* ---------- 设备列表 ---------- */
+
+  /* 扫描失败：区分被浏览器拦和单纯没找到 */
+  function scanFailed(msg, blocked) {
+    tv = null;
+    goBtn.disabled = true;
+
+    // https 被拦：自动换到 http 重新扫，用户不用操作
+    if (blocked && location.protocol === 'https:' && !hopped) {
+      hopped = true;
+      setState('load', '正在换到可用的链接…', '');
+      var base = location.href.replace(/^https:/, 'http:').split('#')[0]
+                              .replace(/[?&](device|src|scan)=[^&]*/g, '')
+                              .replace(/[?&]$/, '');
+      var sep = base.indexOf('?') > -1 ? '&' : '?';
+      var url = base + sep + 'scan=1' + (pendingKind ? '&kind=' + pendingKind : '');
+      setTimeout(function () { location.replace(url); }, 80);
+      return;
+    }
+    setState('warn', msg, '可以切到「扫码」或「手填 IP」');
+  }
+
+  /* 探测单机：no-cors 下能 resolve 说明端口有服务。
+     路径用 / —— 任何 HTTP 服务都会响应根路径，比 /device 通用。
+     blocked 标记浏览器拦截（PNA），用于区分「网络不通」和「被权限拦了」。 */
+
+  function probe(ip, port, timeout) {
+    return new Promise(function (resolve) {
+      var settled = false;
+      var ctl = window.AbortController ? new AbortController() : null;
+      var t0 = Date.now();
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        if (ctl) ctl.abort();
+        resolve({ fail: true, ms: Date.now() - t0, timeout: true });
+      }, timeout || 700);
+      fetch('http://' + ip + ':' + port + '/', {
+        mode: 'no-cors', cache: 'no-store',
+        targetAddressSpace: 'local',
+        signal: ctl ? ctl.signal : undefined
+      }).then(function () {
+        if (settled) return;
+        settled = true; clearTimeout(timer);
+        resolve({ ip: ip, port: port, ms: Date.now() - t0 });
+      }).catch(function () {
+        if (settled) return;
+        settled = true; clearTimeout(timer);
+        resolve({ fail: true, ms: Date.now() - t0 });
+      });
+    });
+  }
+
+  /* 扫一个 /24。命中即返回，不等扫完。
+     顺带统计「最快失败耗时」：浏览器拦截是秒拒，网络不通要等超时。 */
+  var fastestFail = Infinity;
+
+  function scanSubnet(prefix, token, onTick, concurrency) {
+    var hits = [];
+    var queue = [];
+    for (var i = 1; i <= 254; i++) queue.push(prefix + i);
+    var done = 0, total = 254;
+    var stopped = false;
+    fastestFail = Infinity;
+
+    return new Promise(function (resolve) {
+      function finish(v) {
+        if (stopped) return;
+        stopped = true;
+        resolve(v);
+      }
+      function pump() {
+        if (stopped) return;
+        if (token !== scanToken) return finish(null);
+        var ip = queue.shift();
+        if (!ip) return;
+        probe(ip, PORT, 900).then(function (r) {
+          if (stopped) return;
+          if (token !== scanToken) return finish(null);
+          done++;
+          if (r && r.fail) {
+            if (r.ms < fastestFail) fastestFail = r.ms;
+          } else if (r) {
+            hits.push(r);
+            onTick(done, total, hits.length);
+            return finish(hits);
+          }
+          onTick(done, total, hits.length);
+          if (done === total) return finish(hits);
+          pump();
+        });
+      }
+      for (var c = 0; c < (concurrency || 16); c++) pump();
+    });
+  }
+
+  /* 记住上次命中的网段，下次优先 */
+  function rememberNet(prefix) {
+    try { localStorage.setItem('tvbox-net', prefix); } catch (e) {}
+  }
+  function savedNet() {
+    try { return localStorage.getItem('tvbox-net'); } catch (e) { return null; }
+  }
+
+  /* 扫指定网段列表，命中即停 */
+  function discover(token, prefixes) {
+    var idx = 0;
+    var scanned = 0;
+
+    function next() {
+      if (token !== scanToken) return null;
+      if (idx >= prefixes.length) return [];
+      var p = prefixes[idx++];
+      setState('load', '正在找电视…',
+               '扫 ' + p + '1~254' + (prefixes.length > 1 ? '（' + idx + '/' + prefixes.length + '）' : ''));
+      return scanSubnet(p, token, function (d, t, found) {
+        if (token !== scanToken) return;
+        setSel(Math.round(d / t * 100) + '%' + (found ? ' · 找到 ' + found : ''));
+        scanned = d;
+      }, 32).then(function (hits) {
+        if (hits === null) return null;
+        if (hits.length) {
+          rememberNet(p);
+          hits.sort(function (a, b) { return a.ms - b.ms; });
+          return hits;
+        }
+        // https 下全部秒拒 = 被浏览器拦；其余情况当作网段里没设备
+        if (location.protocol === 'https:' && fastestFail < 50) {
+          return { blocked: true };
+        }
+        return next();
+      });
+    }
+    return next();
+  }
+
+  var brandsEl = document.getElementById('brands');
+  var viewPickEl = document.getElementById('view-pick');
+  var viewScanEl = document.getElementById('view-scan');
+  var rescanBtn = document.getElementById('rescan');
+
+  function savedBrand() {
+    try { return localStorage.getItem('tvbox-brand'); } catch (e) { return null; }
+  }
+  function rememberBrand(id) {
+    try { localStorage.setItem('tvbox-brand', id); } catch (e) {}
+  }
+
+  /* 回到「选网段」视图 */
+  function showBrandStep() {
+    scanToken++;                 // 作废进行中的扫描
+    tv = null;
+    goBtn.disabled = true;
+    picksEl.innerHTML = '';
+    stopCamera();
+    viewPickEl.hidden = false;
+    viewScanEl.hidden = true;
+    renderBrands();
+    var last = savedBrand();
+    document.getElementById('custom-net').value =
+      (last && last.indexOf('.') > -1) ? last : '';
+  }
+
+  function renderBrands() {
+    var last = savedBrand();
+    var html = SUBNETS.map(function (s) {
+      return '<button data-brand="' + s.brand + '">' + s.brand +
+             '<span>' + s.p + 'xxx</span></button>';
+    }).join('');
+    html += '<button class="all" data-brand="*">不知道 / 全都扫<span>扫描常见品牌网段，比较慢</span></button>';
+    brandsEl.innerHTML = html;
+    Array.prototype.forEach.call(brandsEl.querySelectorAll('button'), function (b) {
+      if (last && b.dataset.brand === last) b.classList.add('primary');
+      b.onclick = function () { pickBrand(b.dataset.brand); };
+    });
+  }
+
+  /* 由品牌 id 得到网段列表 */
+  function prefixesOf(id) {
+    if (id === '*') return SUBNETS.map(function (s) { return s.p; });
+    if (id.indexOf('.') > -1) return [id];          // 自定义网段
+    return SUBNETS.filter(function (s) { return s.brand === id; })
+                   .map(function (s) { return s.p; });
+  }
+
+  /* 扫描入口：品牌 id 或自定义前缀都走这里 */
+  function startScan(prefixes, remember) {
+    picksEl.innerHTML = '';
+    viewPickEl.hidden = true;
+    viewScanEl.hidden = false;
+    tv = null;
+    goBtn.disabled = true;
+    stopCamera();
+
+    var token = ++scanToken;
+    setState('load', '正在找电视…', '');
+
+    discover(token, prefixes).then(function (hits) {
+      if (token !== scanToken || !hits) return;
+      if (hits.blocked) return scanFailed('浏览器不让访问本地设备', true);
+      if (!hits.length) return scanFailed('这个网段没找到电视');
+      if (hits.length === 1) return selectTv(hits[0].ip, hits[0].port);
+      setState('warn', '找到 ' + hits.length + ' 台设备', '点一个开始推送');
+      picksEl.innerHTML = hits.map(function (h) {
+        return '<button data-ip="' + h.ip + '" data-port="' + h.port + '">' + h.ip + '</button>';
+      }).join('');
+      Array.prototype.forEach.call(picksEl.querySelectorAll('button'), function (b) {
+        b.onclick = function () { selectTv(b.dataset.ip, b.dataset.port); };
+      });
+    }).catch(function () {
+      if (token === scanToken) scanFailed('查找出错');
+    });
+  }
+
+  function pickBrand(id) {
+    rememberBrand(id);
+    startScan(prefixesOf(id));
+  }
+
+  /* 自定义网段：接受 192.168.100. / 192.168.100 / 192.168.100.0/24 */
+  function parsePrefix(v) {
+    var m = String(v).trim().replace(/^https?:\/\//i, '').match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?:\.(\d{1,3}))?/);
+    if (!m) return null;
+    var a = [+m[1], +m[2], +m[3]];
+    if (a.some(function (n) { return n > 255; })) return null;
+    var part = a.join('.') + '.';
+    if (!/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(part)) return null;
+    return part;
+  }
+
+  document.getElementById('custom-go').onclick = function () {
+    var p = parsePrefix(document.getElementById('custom-net').value);
+    if (!p) {
+      setState('warn', '网段格式不对', '要填内网段，像 192.168.100. 或 10.0.5.');
+      return;
+    }
+    document.getElementById('custom-net').value = p;
+    rememberBrand(p);          // 自定义段也记住
+    startScan([p]);
+  };
+
+  rescanBtn.onclick = function () { showBrandStep(); };
+
+  var footEl = document.getElementById('foot');
+  var resultEl = document.getElementById('result');
+  var pickdevEl = document.getElementById('pickdev');
+  var pickrowEl = document.getElementById('pickrow');
+  var flowEl = document.getElementById('flow');
+
+  /* footer 两种形态：只有「完成」，或「完成 + 推送到电视」 */
+  function showFoot(withPush) {
+    footEl.hidden = false;
+    goBtn.hidden = !withPush;
+  }
+  function hideFoot() { footEl.hidden = true; }
+
+  function openModal(url, name, kind) {
+    pendingKind = kind || null;
+    pending = { url: url, name: name };
+    modal.hidden = false;
+    modalSub.textContent = '准备推送「' + displayName(name) + '」';
+    document.body.style.overflow = 'hidden';
+
+    var list = devices();
+    resultEl.hidden = true;
+    document.getElementById('tip').hidden = false;
+
+    if (list.length) {
+      // 有历史设备：先让用户选一台（点一下就推，底部不需要推送按钮）
+      renderPick(list);
+      pickdevEl.hidden = false;
+      flowEl.hidden = true;
+      showFoot(false);
+      return;
+    }
+    // 没有历史设备：直接走原有流程
+    pickdevEl.hidden = true;
+    flowEl.hidden = false;
+    showFoot(true);
+    startFlow();
+  }
+
+  function renderPick(list) {
+    pickrowEl.innerHTML = list.map(function (d) {
+      var ip = esc(d.ip), port = esc(d.port);
+      return '<div class="pickitem">' +
+        '<button class="pick-go" data-ip="' + ip + '" data-port="' + port + '">' +
+          '<span class="ip">' + ip + '</span>' +
+          '<span class="go">推送到这台</span>' +
+        '</button>' +
+        '<button class="pick-del" data-ip="' + ip + '" data-port="' + port + '"' +
+          ' title="删除" aria-label="删除">×</button>' +
+      '</div>';
+    }).join('');
+
+    Array.prototype.forEach.call(pickrowEl.querySelectorAll('.pick-go'), function (b) {
+      b.onclick = function () {
+        tv = { ip: b.dataset.ip, port: b.dataset.port };
+        showPushing(b.dataset.ip, b.dataset.port);
+        doPush();
+      };
+    });
+
+    Array.prototype.forEach.call(pickrowEl.querySelectorAll('.pick-del'), function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        forgetDevice(b.dataset.ip, b.dataset.port);
+        var rest = devices();
+        if (!rest.length) {
+          // 删光了就直接进流程
+          pickdevEl.hidden = true;
+          flowEl.hidden = false;
+          showFoot(true);
+          startFlow();
+          return;
+        }
+        renderPick(rest);
+      };
+    });
+  }
+
+  /* 统一切到「推送中」的结果页 */
+  function showPushing(ip, port) {
+    resultEl.hidden = false;
+    pickdevEl.hidden = true;
+    flowEl.hidden = true;
+    document.getElementById('tip').hidden = true;
+    hideFoot();
+    var art = document.getElementById('resart');
+    art.className = 'resart';
+    art.innerHTML = '<span class="spin"></span>';
+    document.getElementById('res-title').textContent = '正在推送…';
+    document.getElementById('res-desc').textContent = '推送到 ' + ip + (port ? ':' + port : '');
+    document.getElementById('res-close').hidden = true;
+  }
+
+  document.getElementById('pick-new').onclick = function () {
+    pickdevEl.hidden = true;
+    flowEl.hidden = false;
+    document.getElementById('tip').hidden = false;
+    showFoot(true);
+    startFlow();
+  };
+
+  /* 推送结果页：成功/失败都在这里停住，等用户点「完成」 */
+  function showResult(ok, dev, reason) {
+    pickdevEl.hidden = true;
+    flowEl.hidden = true;
+    resultEl.hidden = false;
+    document.getElementById('tip').hidden = true;
+    hideFoot();
+
+    var art = document.getElementById('resart');
+    art.className = 'resart' + (ok ? '' : ' bad');
+    art.innerHTML = ok
+      ? '<svg class="od-icon od-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+      : '<svg class="od-icon od-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    document.getElementById('res-close').hidden = false;
+    document.getElementById('res-title').textContent = ok ? '推送成功' : '推送失败';
+    document.getElementById('res-desc').innerHTML = ok
+      ? '已推送到 ' + esc(dev.ip) + ':' + esc(dev.port) +
+        '<br>电视上没反应的话，确认它正停在「配置」页面'
+      : (reason || '电视可能不在线') +
+        '<br>' + (location.protocol === 'https:'
+          ? '换个方式再试一次'
+          : '检查电视和手机是否在同一个 WiFi');
+  }
+
+  document.getElementById('res-close').onclick = closeModal;
+
+  /* 进原有流程：环境判断 + 选网段 + 旧设备探测 */
+  function startFlow() {
+    applyEnv();
+    showBrandStep();
+
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem('tvbox-tv') || 'null'); } catch (e) {}
+    if (!saved || !saved.ip) return;
+
+    var token = scanToken;
+    probe(saved.ip, saved.port).then(function (hit) {
+      if (!hit || modal.hidden || token !== scanToken) return;
+      if (goBtn.disabled === false) return;
+      selectTv(saved.ip, saved.port);
+    });
+  }
+
+  function closeModal() {
+    scanToken++;
+    pickdevEl.hidden = true;
+    flowEl.hidden = true;
+    resultEl.hidden = true;
+    document.getElementById('res-close').hidden = false;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    stopCamera();
+  }
+
+  document.getElementById('modal-close').onclick = closeModal;
+  modal.onclick = function (e) { if (e.target === modal) closeModal(); };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  /* 直接调接口推送。no-cors 下读不到响应，只能确认请求发出去了；
+     不同壳子认的参数不同，几种格式一起发，有一个通就行。 */
+  function pushTo(tvDev, url, name) {
+    var base = 'http://' + tvDev.ip + ':' + tvDev.port + '/action';
+    name = displayName(name);
+
+    var bodies = [
+      { do: 'setting', text: url, name: name },
+      { do: 'api', url: url },
+      { do: 'api', type: '1', name: name, url: url },
+      { do: 'pushStore', pushStore_name: name, pushStore_url: url }
+    ];
+
+    return Promise.all(bodies.map(function (p) {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
+      return fetch(base, {
+        method: 'POST',
+        mode: 'no-cors',
+        cache: 'no-store',
+        targetAddressSpace: 'local',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: Object.keys(p).map(function (k) {
+          return encodeURIComponent(k) + '=' + encodeURIComponent(p[k]);
+        }).join('&'),
+        signal: ctl ? ctl.signal : undefined
+      }).then(function () { clearTimeout(timer); return true; },
+              function (e) { clearTimeout(timer); throw e; });
+    })).then(function () { return true; },
+             function () { return false; });
+  }
+
+  /* 局域网权限：Chrome 142+ 的 Local Network Access。
+     prompt 状态下第一次 fetch 会弹窗，用户点允许即可。 */
+  function ensureLan() {
+    if (!navigator.permissions || !navigator.permissions.query) {
+      return Promise.resolve('unsupported');
+    }
+    return navigator.permissions.query({ name: 'local-network' })
+      .then(function (st) { return st.state; })
+      .catch(function () { return 'unsupported'; });
+  }
+
+  /* 带着设备和待推送的源跳到 http 版同一页，过去自动继续推 */
+  function hopToHttp(ip, port) {
+    var base = location.href.replace(/^https:/, 'http:').split('#')[0]
+                            .replace(/[?&](device|src|scan)=[^&]*/g, '')
+                            .replace(/[?&]$/, '');
+    var sep = base.indexOf('?') > -1 ? '&' : '?';
+    location.replace(base + sep +
+      'device=' + encodeURIComponent(ip + ':' + port) +
+      (pendingKind ? '&src=' + pendingKind : ''));
+  }
+
+  function doPush() {
+    if (!tv || !pending) return;
+    var dev = tv;
+    var job = pending;
+
+    goBtn.disabled = true;
+    var label = goBtn.textContent;
+    goBtn.textContent = '推送中…';
+    setState('load', '正在推送…', '');
+
+    pushTo(dev, job.url, job.name).then(function (ok) {
+      goBtn.textContent = label;
+
+      // https 下失败多半是 LNA 被拦：自动换到 http 页面继续推，用户不用管
+      if (!ok && location.protocol === 'https:' && !hopped) {
+        hopped = true;
+        setState('load', '正在换到可用的链接…', '');
+        setTimeout(function () { hopToHttp(dev.ip, dev.port); }, 80);
+        return;
+      }
+
+      if (!ok) {
+        goBtn.disabled = false;
+        setState('warn', '推送没发出去', '');
+        showResult(false, dev,
+          location.protocol === 'https:'
+            ? '浏览器可能不让访问本地设备'
+            : '没连上这台电视');
+        return;
+      }
+      try { localStorage.setItem('tvbox-tv', JSON.stringify(dev)); } catch (e) {}
+      rememberDevice(dev.ip, dev.port);
+        setState('ok', '推送成功', dev.ip + ':' + dev.port);
+      showResult(true, dev);
+    });
+  }
+
+  /* 拿到设备就直接推，不用再点一次按钮 */
+  goBtn.onclick = doPush;
+
+  /* 扫码面板的三种状态 */
+  function showQrStart() {
+    camToken++;
+    stopCamera();
+    document.getElementById('qr-retry').hidden = true;
+    document.getElementById('qr-start').hidden = !canCamera;
+    document.getElementById('scanwrap').hidden = true;
+    document.getElementById('qr-found').hidden = true;
+    document.getElementById('qr-blocked').hidden = canCamera;
+
+    var link = document.getElementById('https-link');
+    if (canCamera) {
+      link.hidden = true;
+    } else if (location.protocol === 'http:' &&
+               !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+      // 局域网 http 换到 https 才有摄像头
+      link.href = 'https:' + location.href.slice(5);
+      link.hidden = false;
+    } else {
+      link.hidden = true;
+    }
+  }
+
+  /* ---------- 环境判断 ----------
+     局域网访问靠 Local Network Access 权限（Chrome 142+），https 下也能用，
+     所以只需要判断摄像头是否可用。 */
+  var canCamera = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+
+  function markTab(id, ok, why) {
+    var b = document.getElementById(id);
+    b.classList.toggle('off', !ok);
+    b.title = ok ? '' : why;
+  }
+
+  function applyEnv() {
+    // 摄像头只有 https / localhost 有
+    markTab('tab-qr', canCamera, '浏览器不允许使用摄像头');
+    markTab('tab-scan', true, '');
+
+    var sub = document.getElementById('modal-sub');
+    sub.textContent = canCamera
+      ? '扫描局域网，或扫电视上的二维码'
+      : '扫描局域网，或手填电视 IP';
+
+    showTab('scan');
+  }
+
+  /* ---------- Tab 切换 ---------- */
+
+  function showTab(name) {
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+      b.classList.toggle('on', b.dataset.tab === name);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.panel'), function (p) {
+      p.hidden = p.dataset.panel !== name;
+    });
+    if (name === 'qr') {
+      // 不自动申请摄像头权限，等用户点「开始扫描」
+      showQrStart();
+    } else {
+      stopCamera();
+    }
+    if (name !== 'scan') scanToken++;   // 作废还在跑的局域网扫描
+    if (name === 'scan') {
+      document.getElementById('view-pick').hidden = false;
+      document.getElementById('view-scan').hidden = true;
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+    b.onclick = function () { showTab(b.dataset.tab); };
+  });
+
+  document.getElementById('qr-begin').onclick = startCamera;
+  document.getElementById('qr-stop').onclick = showQrStart;
+  document.getElementById('qr-retry').onclick = function () {
+    showQrStart();      // 回到「开始扫描」，由用户再点一次
+  };
+
+  document.getElementById('qr-again').onclick = function () {
+    tv = null;
+    goBtn.disabled = true;
+    showQrStart();
+    startCamera();
+  };
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-push]'), function (b) {
+    b.onclick = function () {
+      var kind = b.dataset.push;
+      openModal(kind === 'multi' ? multiUrl : singleUrl, b.dataset.name, kind);
+    };
+  });
+
+  /* 失焦时才记设备，避免每敲一个字符存一条 */
+  manualPanelEl.addEventListener('change', function (e) {
+    if (e.target.tagName !== 'INPUT') return;
+    if (tv) rememberDevice(tv.ip, tv.port);
+  });
+
+  manualPanelEl.addEventListener('input', function (e) {
+    if (e.target.tagName !== 'INPUT') return;
+    var ip = ipEl.value.trim();
+    var port = portEl.value.trim() || PORT;
+    var okIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(ip) &&
+               ip.split('.').every(function (n) { return +n <= 255; });
+    var okPort = /^\d{1,5}$/.test(port) && +port >= 1 && +port <= 65535;
+    if (!okIp || !okPort) {
+      tv = null;
+      goBtn.disabled = true;
+      manualHint.textContent = '';
+      return;
+    }
+    tv = { ip: ip, port: port };
+    goBtn.disabled = false;
+    manualHint.textContent = '将推送到 ' + ip + ':' + port;
+  });
+
+  /* ---------- 扫码兜底 ---------- */
+
+  function stopCamera() {
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+  }
+
+  function applyCode(text) {
+    var m = String(text).match(/(\d{1,3}(?:\.\d{1,3}){3})(?::(\d+))?/);
+    if (!m) return;
+    var ip = m[1], port = m[2] || PORT;
+
+    rememberDevice(ip, port);
+    selectTv(ip, port);
+    stopCamera();
+
+    // 展示识别结果，等用户自己点「推送到电视」
+    document.getElementById('qr-start').hidden = true;
+    document.getElementById('scanwrap').hidden = true;
+    document.getElementById('qr-blocked').hidden = true;
+    document.getElementById('qr-found').hidden = false;
+    document.getElementById('qr-addr').textContent = ip + ':' + port;
+  }
+
+  var jsqrPromise = null;
+  function loadJsQR() {
+    if (window.jsQR) return Promise.resolve(window.jsQR);
+    if (jsqrPromise) return jsqrPromise;      // 只加载一次
+    jsqrPromise = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = 'assets/jsqr.js';
+      s.onload = function () { res(window.jsQR); };
+      s.onerror = function () { jsqrPromise = null; rej(new Error('jsqr load failed')); };
+      document.head.appendChild(s);
+    });
+    return jsqrPromise;
+  }
+
+  function startCamera() {
+    var start = document.getElementById('qr-start');
+    var wrap = document.getElementById('scanwrap');
+    var blocked = document.getElementById('qr-blocked');
+
+    if (!canCamera) return showQrStart();
+
+    start.hidden = true;
+    wrap.hidden = false;
+    blocked.hidden = true;
+    video.hidden = true;
+
+    var requestToken = ++camToken;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      .then(function (s) {
+        // 授权期间用户点了停止或关掉了弹窗
+        if (requestToken !== camToken || modal.hidden || stream) {
+          s.getTracks().forEach(function (t) { t.stop(); });
+          return;
+        }
+        stream = s;
+        video.srcObject = s;
+        video.hidden = false;
+        return video.play();
+      })
+      .then(function () { if (stream && requestToken === camToken) scanLoop(); })
+      .catch(function () {
+        if (requestToken !== camToken) return;   // 已被停止/重开，忽略旧结果
+        stopCamera();
+        video.hidden = true;
+        wrap.hidden = true;
+        start.hidden = true;
+        blocked.hidden = false;
+        document.getElementById('https-link').hidden = true;
+        document.getElementById('qr-blocked-title').textContent = '没拿到摄像头权限';
+        document.getElementById('qr-blocked-sub').innerHTML =
+          '在地址栏允许摄像头后点「重试」，<br>或者切到「手填 IP」。';
+        document.getElementById('qr-retry').hidden = false;
+      });
+  }
+
+  function scanLoop() {
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });
+    var tick = 0, det = 'BarcodeDetector' in window
+      ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+
+    var done = false;
+    function step() {
+      if (!stream || done) return;
+      if (video.readyState === video.HAVE_ENOUGH_DATA && (tick++ % 6) === 0) {
+        if (det) {
+          det.detect(video).then(function (codes) {
+            if (done || !stream || !codes.length) return;
+            done = true;
+            applyCode(codes[0].rawValue);
+          }).catch(function () {});
+        } else {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          ctx.drawImage(video, 0, 0);
+          var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          loadJsQR().then(function (jsQR) {
+            if (done || !stream) return;
+            var r = jsQR(img.data, canvas.width, canvas.height);
+            if (r && r.data) { done = true; applyCode(r.data); }
+          }).catch(function () {});
+        }
+      }
+      if (stream) requestAnimationFrame(step);
+    }
+    step();
+  }
+
+
+  /* 兜底：从 https 换到 http 打开时带了设备信息，直接接着推 */
+  (function resumeFromUrl() {
+    if (location.protocol === 'https:') return;   // http 页面才需要恢复
+
+    // 从 https 换过来重新扫描
+    if (/[?&]scan=1/.test(location.search)) {
+      var kind = (location.search.match(/[?&]kind=(\w+)/) || [])[1] || 'multi';
+      if (history.replaceState) history.replaceState(null, '', location.pathname);
+      setTimeout(function () {
+        var last = localStorage.getItem('tvbox-brand');
+        openModal(kind === 'single' ? singleUrl : multiUrl,
+                  kind === 'single' ? '单仓聚合' : '多仓订阅', kind);
+        if (last) pickBrand(last.indexOf('.') > -1 ? '*' : last);
+      }, 0);
+      return;
+    }
+
+    var md = location.search.match(/[?&]device=([^&]+)/);
+    if (!md) return;
+    var p = decodeURIComponent(md[1]).match(/^(\d{1,3}(?:\.\d{1,3}){3})(?::(\d+))?$/);
+    if (!p) return;
+
+    var ip = p[1], port = p[2] || PORT;
+    var src = (location.search.match(/[?&]src=(\w+)/) || [])[1];
+    var job = src === 'single'
+      ? { url: singleUrl, name: '单仓聚合' }
+      : src === 'multi'
+        ? { url: multiUrl, name: '多仓订阅' }
+        : null;
+
+    rememberDevice(ip, port);
+    if (history.replaceState) history.replaceState(null, '', location.pathname);
+    if (!job) return;
+
+    setTimeout(function () {
+      pendingKind = src;
+      pending = { url: job.url, name: job.name };
+      modal.hidden = false;
+      modalSub.textContent = '准备推送「' + displayName(job.name) + '」';
+      document.body.style.overflow = 'hidden';
+      applyEnv();
+      selectTv(ip, port);
+      showPushing(ip, port);
+      doPush();
+    }, 0);
+  })();
+
+  fetch(base + 'output/status.json', { cache: 'no-cache' })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+    .then(function (d) {
+      var ss = d.sources || [];
+      var alive = ss.filter(function (s) { return s.ok; }).length;
+
+      document.getElementById('stamp').textContent = '检测于 ' + (d.updated_at || '—');
+      document.getElementById('summary').textContent = alive + ' / ' + ss.length + ' 在线';
+
+      var stLabel = { ok: '在线', cache: '缓存', dead: '离线' };
+      if (!ss.length) {
+        document.getElementById('list').innerHTML =
+          '<p class="empty">还没有读到配置源状态。订阅地址仍然可以复制使用，稍后刷新页面再看。</p>';
+      } else {
+        document.getElementById('list').innerHTML = ss.map(function (s) {
+          var st = s.cached ? 'cache' : (s.ok ? 'ok' : 'dead');
+          var note = s.cached ? '拿不到新的，沿用上次'
+                   : s.ok ? (s.used_url || '').replace(/^https?:\/\//, '')
+                   : '连不上，先跳过';
+          return '<div class="row" data-s="' + st + '">' +
+            '<span class="dot" aria-hidden="true"></span>' +
+            '<span class="n" title="' + esc(s.name) + '">' + esc(s.name) + '</span>' +
+            '<span class="u" title="' + esc(s.error || '') + '">' + esc(note) + '</span>' +
+            '<span class="st">' + (stLabel[st] || '离线') + '</span>' +
+            (s.ok ? '<button data-copy="' + esc(fileUrl(s.id + '.json')) + '" aria-label="复制 ' + esc(s.name) + ' 的订阅地址">复制</button>' : '') +
+          '</div>';
+        }).join('');
+      }
+
+      Array.prototype.forEach.call(
+        document.querySelectorAll('#list button'),
+        function (b) { b.onclick = function () { copy(b, b.dataset.copy); }; }
+      );
+    })
+    .catch(function (e) {
+      document.getElementById('summary').innerHTML = '<span class="err">读取失败（' + esc(e) + '）</span>';
+      document.getElementById('list').innerHTML =
+        '<p class="empty">状态暂时读不到，可能是网络或 Pages 缓存。上面的订阅地址仍然可以复制使用。</p>';
+    });
+})();
+</script>
+</body>
+</html>
