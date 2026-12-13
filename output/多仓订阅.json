@@ -77,8 +77,8 @@
       "url": "https://gh-proxy.org/https://raw.githubusercontent.com/DHB448/KSJ/main/output/noimank.json"
     },
     {
-      "name": "自动发现·gh-proxy（多仓）",
-      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/DHB448/KSJ/main/output/gh_proxy_com_raw_githubusercontent_com.json"
+      "name": "自动发现·ghproxy（单仓）",
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/DHB448/KSJ/main/output/ghproxy_net_raw_githubusercontent_com.json"
     }
   ]
 }
