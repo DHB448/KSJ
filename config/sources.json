@@ -174,14 +174,14 @@
       ]
     },
     {
-      "id": "gh_proxy_com_raw_githubusercontent_com",
-      "name": "自动发现·gh-proxy（多仓）",
+      "id": "ghproxy_net_raw_githubusercontent_com",
+      "name": "自动发现·ghproxy（单仓）",
       "enabled": true,
       "discovered": true,
-      "discovered_at": "2026-12-13 01:32:10",
-      "score": 60.0,
+      "discovered_at": "2026-12-14 00:51:35",
+      "score": 129.0,
       "urls": [
-        "https://gh-proxy.com/https://raw.githubusercontent.com/tmoom/xh/main/t3.json"
+        "https://ghproxy.net/https://raw.githubusercontent.com//yydfys/yydf/main/XYQTVBox/xyq.json"
       ]
     }
   ]
