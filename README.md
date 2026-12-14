@@ -20,7 +20,7 @@
 ## 一、源可用性状态
 
 <!-- STATUS_START -->
-> 🔄 最近更新：2026-12-14 01:05:29（北京时间） · 成功 **20/21** 个源
+> 🔄 最近更新：2026-12-14 17:56:31（北京时间） · 成功 **21/21** 个源
 
 | 配置源 | 状态 | 使用地址 |
 | --- | --- | --- |
@@ -37,11 +37,11 @@
 | 小盒子多仓 | ✅ 成功 | `https://jihulab.com/z-blog/xh2/-/raw/main/t3.json` |
 | ttkx | ✅ 成功 | `https://raw.githubusercontent.com/tmoom/ttkx/main/t.json` |
 | tmoom xh | ✅ 成功 | `https://raw.githubusercontent.com/tmoom/xh/main/t.json` |
-| 小鱼 | ⏸️ 已停用 | 连续失败已下线，等待恢复后自动上线 |
+| 小鱼 | ✅ 成功 | `https://6800.kstore.vip/fish.json` |
 | jigedos | ✅ 成功 | `https://raw.githubusercontent.com/jigedos/1024/master/jsm.json` |
 | jundie | ✅ 成功 | `http://home.jundie.top:81/TVBox/yosakoi.json` |
-| 极简单仓 | 📦 缓存 | 上次成功配置（本次更新未抓到，沿用缓存） |
-| mdxgh | 📦 缓存 | 上次成功配置（本次更新未抓到，沿用缓存） |
+| 极简单仓 | ✅ 成功 | `https://jihulab.com/tvbox4431737/tvbox/-/raw/main/tv.json` |
+| mdxgh | ✅ 成功 | `https://jihulab.com/mdxgh/mdxgh/-/raw/main/md.json` |
 | 何诚茶锈 | ✅ 成功 | `https://raw.githubusercontent.com/HeChengChaXiu/tvbox/main/hccx.json` |
 | noimank | ✅ 成功 | `https://gitlab.com/noimank/tvbox/-/raw/main/tvbox1.json` |
 | 自动发现·ghproxy（单仓） | ✅ 成功 | `https://ghproxy.net/https://raw.githubusercontent.com//yydfys/yydf/main/XYQTVBox/xyq.json` |
