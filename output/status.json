@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17 06:08:47",
+  "updated_at": "2026-12-17 11:11:10",
   "repo": "DHB448/KSJ",
   "sources": [
     {
@@ -145,9 +145,10 @@
     {
       "id": "ghproxy_net_raw_githubusercontent_com",
       "name": "自动发现·ghproxy（单仓）",
-      "ok": true,
-      "used_url": "https://ghproxy.net/https://raw.githubusercontent.com//yydfys/yydf/main/XYQTVBox/xyq.json",
-      "error": null
+      "ok": false,
+      "used_url": null,
+      "error": "已停用（健康检查连续失败）",
+      "disabled": true
     }
   ]
 }
