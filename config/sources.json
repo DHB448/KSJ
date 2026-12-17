@@ -176,7 +176,7 @@
     {
       "id": "ghproxy_net_raw_githubusercontent_com",
       "name": "自动发现·ghproxy（单仓）",
-      "enabled": true,
+      "enabled": false,
       "discovered": true,
       "discovered_at": "2026-12-14 00:51:35",
       "score": 129.0,
