@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 16:41:33",
+  "updated_at": "2026-12-23 04:19:13",
   "repo": "DHB448/KSJ",
   "sources": [
     {
@@ -146,9 +146,8 @@
       "id": "ghproxy_net_raw_githubusercontent_com",
       "name": "自动发现·ghproxy（单仓）",
       "ok": true,
-      "used_url": "(缓存)",
-      "error": "500 Server Error: Internal Server Error for url: https://ghproxy.net/https://raw.githubusercontent.com//yydfys/yydf/main/XYQTVBox/xyq.json",
-      "cached": true
+      "used_url": "https://ghproxy.net/https://raw.githubusercontent.com//yydfys/yydf/main/XYQTVBox/xyq.json",
+      "error": null
     }
   ]
 }
