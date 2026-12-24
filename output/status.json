@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25 03:53:14",
+  "updated_at": "2026-12-25 05:11:11",
   "repo": "DHB448/KSJ",
   "sources": [
     {
@@ -110,18 +110,17 @@
     {
       "id": "jundie_yosakoi",
       "name": "jundie",
-      "ok": true,
-      "used_url": "(缓存)",
-      "error": "500 Server Error: Internal Server Error for url: http://home.jundie.top:81/TVBox/yosakoi.json",
-      "cached": true
+      "ok": false,
+      "used_url": null,
+      "error": "已停用（健康检查连续失败）",
+      "disabled": true
     },
     {
       "id": "tvbox443",
       "name": "极简单仓",
       "ok": true,
-      "used_url": "(缓存)",
-      "error": "429 Client Error: Too Many Requests for url: https://jihulab.com/tvbox4431737/tvbox/-/raw/main/tv.json",
-      "cached": true
+      "used_url": "https://jihulab.com/tvbox4431737/tvbox/-/raw/main/tv.json",
+      "error": null
     },
     {
       "id": "mdxgh",
