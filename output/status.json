@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 16:34:56",
+  "updated_at": "2026-12-25 03:53:14",
   "repo": "DHB448/KSJ",
   "sources": [
     {
@@ -119,8 +119,9 @@
       "id": "tvbox443",
       "name": "极简单仓",
       "ok": true,
-      "used_url": "https://jihulab.com/tvbox4431737/tvbox/-/raw/main/tv.json",
-      "error": null
+      "used_url": "(缓存)",
+      "error": "429 Client Error: Too Many Requests for url: https://jihulab.com/tvbox4431737/tvbox/-/raw/main/tv.json",
+      "cached": true
     },
     {
       "id": "mdxgh",
