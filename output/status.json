@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26 03:41:19",
+  "updated_at": "2026-12-26 16:27:17",
   "repo": "DHB448/KSJ",
   "sources": [
     {
@@ -83,9 +83,8 @@
       "id": "ttkx",
       "name": "ttkx",
       "ok": true,
-      "used_url": "(缓存)",
-      "error": "503 Server Error: Backend.max_conn reached for url: https://raw.githubusercontent.com/tmoom/ttkx/main/t.json",
-      "cached": true
+      "used_url": "https://raw.githubusercontent.com/tmoom/ttkx/main/t.json",
+      "error": null
     },
     {
       "id": "tmoom_xh",
@@ -105,9 +104,8 @@
       "id": "jigedos",
       "name": "jigedos",
       "ok": true,
-      "used_url": "(缓存)",
-      "error": "503 Server Error: Backend.max_conn reached for url: https://raw.githubusercontent.com/jigedos/1024/master/jsm.json",
-      "cached": true
+      "used_url": "https://raw.githubusercontent.com/jigedos/1024/master/jsm.json",
+      "error": null
     },
     {
       "id": "jundie_yosakoi",
